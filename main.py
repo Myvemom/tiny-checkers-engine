@@ -1,4 +1,4 @@
-import json,os,sys,urllib.request as u
+import json,os,urllib.request as u
 E=os.environ["MAKEFUN_ENV_URL"]
 M=9999;N=12000;TT={};ND=0;AB=False;LIM=0
 JD={7:0,9:1,-9:2,-7:3}
@@ -23,10 +23,10 @@ def jp(s0,sq,kg,fi,la,oc,th,tk,cr):
  if not r and tk:r.append(s0|sq<<5|tk<<11)
  return r
 def gen(b,w,k,sd):
- us,th=(b,w)if sd==0 else(w,b);oc=b|w;cr=[15<<28,15][sd];ps=[]
+ us,th=(b,w)if sd==0 else(w,b);oc=b|w;cr=15<<28*(sd^1);ps=[]
  p=us
  while p:
-  l=p&-p;s=l.bit_length()-1;p^=l;kg=k>>s&1;ps.append((s,kg,(0,3)if kg else((0,1)if sd==0 else(2,3))))
+  l=p&-p;s=l.bit_length()-1;p^=l;kg=k>>s&1;ps.append((s,kg,(0,3)if kg else(2*sd,2*sd+1)))
  mv=[]
  for s,kg,(fi,la) in ps:mv+=jp(s,s,kg,fi,la,oc&~(1<<s),th,0,cr)
  if mv:return mv
@@ -42,7 +42,7 @@ def ev(b,w,k,sd):
   if k>>s&1:m+=g*250;p+=g*(PK[t]-56)
   else:m+=g*100;p+=g*(PM[t]-56)
  s=m+p+m*(24-n)//96
- return s*(1,-1)[sd]
+ return s*(1-2*sd)
 def ap(b,w,k,sd,m):
  f=m&31;t=m>>5&31;c=m>>11;u=1<<f;v=1<<t
  b,w=(b^u|v,w&~c)if sd==0 else(b&~c,w^u|v)
@@ -50,7 +50,7 @@ def ap(b,w,k,sd,m):
 def ok(m,k,sd,tm,pl):
  if m==tm:return 6<<30
  c=m>>11
- if c:return(5<<30)+((c.bit_count()*4+(c&k).bit_count())*2+(1 if m>>10&1 else 0))
+ if c:return(5<<30)+c.bit_count()*8+(c&k).bit_count()*2+(m>>10&1)
  if m>>10&1:return 4<<30
  if m==KI[pl][0]or m==KI[pl][1]:return 3<<30
  return H[sd*1024+(m&1023)]
@@ -61,7 +61,7 @@ def sr(b,w,k,sd,q,d,a,be,pl,gp):
  if q>=40 or gp+pl>=400:return 0
  ms=gen(b,w,k,sd)
  if not ms:return -M+pl
- if pl>=128 or(d<=0 and not ms[0]>>11):return ev(b,w,k,sd)
+ if pl>=128 or(d<=0 and not ms[0]>>11 and not max(ms)>>10&1):return ev(b,w,k,sd)
  if d<0:d=0
  key=(b,w,k,sd,q);e=TT.get(key);tm=-1
  if e and e[0]>=d:
@@ -112,7 +112,7 @@ def pm(k,sd,mv):
  sqs=[int(b)*4-4+(ord(a)-97)//2 for a,b in zip(mv[::2],mv[1::2])];f=sqs[0];t=sqs[-1];c=0
  for a,b2 in zip(sqs,sqs[1:]):
   if abs(a-b2)>6:c|=1<<S[a*4+JD[b2-a]]
- cr=1024*(not k>>f&1 and(t>=28 if sd==0 else t<4))
+ cr=1024*(not k>>f&1 and t//4==7-7*sd)
  return[f|t<<5|cr|c<<11,mv,0]
 while(g:=post("/game",{}))["status"]!="done":
  while g["status"]=="your_move":
